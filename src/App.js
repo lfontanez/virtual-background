@@ -14,6 +14,11 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [blurIntensity, setBlurIntensity] = useState(20);
 
+  // Update CSS variable when blur intensity changes
+  useEffect(() => {
+    document.documentElement.style.setProperty('--blur-intensity', `${blurIntensity}px`);
+  }, [blurIntensity]);
+
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
     contextRef.current = ctx;
@@ -132,7 +137,10 @@ function App() {
         className={`video-bg ${blurEnabled ? "blurred" : ""} ${
           mirrorView ? "mirror" : ""
         }`}
-        style={blurEnabled ? { filter: `blur(${blurIntensity}px)` } : {}}
+        style={blurEnabled ? { 
+          filter: `blur(${blurIntensity}px)`,
+          '--blur-intensity': `${blurIntensity}px`
+        } : {}}
       />
 
       {/* Foreground person mask */}
@@ -170,7 +178,7 @@ function App() {
                   </span>
                 </label>
                 <label>
-                  Blur Intensity: {blurIntensity}px
+                  <span>Blur Intensity: {blurIntensity}px</span>
                   <input
                     type="range"
                     min="5"
@@ -198,7 +206,7 @@ function App() {
         </div>
       )}
 
-      {/* Bottom controls (only cog icon) */}
+      {/* Bottom controls (optional additional cog icon) */}
       <div className="controls">
         <button onClick={() => setSettingsOpen(true)}>⚙️</button>
       </div>
