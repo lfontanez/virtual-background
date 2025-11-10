@@ -39,5 +39,58 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
+    <script>
+      // Manual verification script for Virtual Background Studio
+      // Run this in the browser console to test functionality
+      
+      console.log('🎭 Virtual Background Studio - Manual Verification');
+      console.log('=================================================');
+      
+      function runVerification() {
+        console.log('🔍 Running verification tests...');
+        
+        // Test 1: Check cog button
+        const cogButton = document.querySelector('.cog-button');
+        if (cogButton) {
+          console.log('✅ Test 1 PASSED: Cog button found');
+        } else {
+          console.log('❌ Test 1 FAILED: Cog button not found');
+        }
+        
+        // Test 2: Check settings panel elements
+        const settingsPanel = document.querySelector('.settings-panel');
+        if (settingsPanel) {
+          console.log('✅ Test 2 PASSED: Settings panel found');
+        } else {
+          console.log('❌ Test 2 FAILED: Settings panel not found');
+        }
+        
+        // Test 3: Check bottom controls
+        const controls = document.querySelector('.controls');
+        if (controls) {
+          const buttons = controls.querySelectorAll('button');
+          console.log(`✅ Test 3 PASSED: Bottom controls found (${buttons.length} buttons)`);
+        } else {
+          console.log('❌ Test 3 FAILED: Bottom controls not found');
+        }
+        
+        // Test 4: Check video and canvas elements
+        const video = document.querySelector('.video-bg');
+        const canvas = document.querySelector('.person-canvas');
+        if (video && canvas) {
+          console.log('✅ Test 4 PASSED: Video and canvas elements found');
+        } else {
+          console.log('❌ Test 4 FAILED: Video or canvas elements missing');
+        }
+        
+        console.log('🎉 Verification complete!');
+      }
+      
+      // Auto-run verification after a short delay
+      setTimeout(runVerification, 2000);
+      
+      // Make verification function available globally
+      window.runVBStudioVerification = runVerification;
+    </script>
   </body>
 </html>
