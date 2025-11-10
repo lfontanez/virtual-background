@@ -2,14 +2,34 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from './App';
 
 // Mock MediaPipe SelfieSegmentation
-jest.mock('@mediapipe/selfie_segmentation', () => ({
-  SelfieSegmentation: jest.fn().mockImplementation(() => ({
-    setOptions: jest.fn(),
-    onResults: jest.fn(),
-    send: jest.fn(),
-    close: jest.fn(),
-  })),
-}));
+jest.mock('@mediapipe/selfie_segmentation', () => {
+  // Create a mock function to store callbacks
+  const mockSelfieSegmentation = jest.fn().mockImplementation(() => {
+    const instance = {
+      setOptions: jest.fn(),
+      onResults: jest.fn((callback) => {
+        // Store the callback so we can call it in tests
+        instance._onResultsCallback = callback;
+      }),
+      send: jest.fn().mockResolvedValue(undefined),
+      close: jest.fn(),
+      // For testing purposes, a method to trigger the onResults callback
+      _triggerResults: (results) => {
+        if (instance._onResultsCallback) {
+          instance._onResultsCallback(results);
+        }
+      }
+    };
+    return instance;
+  });
+  
+  // Add static methods if needed
+  mockSelfieSegmentation.localeFile = jest.fn();
+  
+  return {
+    SelfieSegmentation: mockSelfieSegmentation
+  };
+});
 
 // Mock getUserMedia to avoid camera permission issues
 Object.defineProperty(navigator, 'mediaDevices', {
@@ -21,6 +41,41 @@ Object.defineProperty(navigator, 'mediaDevices', {
   writable: true,
 });
 
+// Mock HTMLCanvasElement and its context
+const mockCanvas = {
+  width: 1920,
+  height: 1080,
+  getContext: jest.fn(() => ({
+    clearRect: jest.fn(),
+    save: jest.fn(),
+    restore: jest.fn(),
+    translate: jest.fn(),
+    scale: jest.fn(),
+    drawImage: jest.fn(),
+    globalCompositeOperation: 'source-over',
+    set globalCompositeOperation(value) {
+      this._globalCompositeOperation = value;
+    },
+    get globalCompositeOperation() {
+      return this._globalCompositeOperation || 'source-over';
+    }
+  })),
+};
+
+const mockVideo = {
+  videoWidth: 1920,
+  videoHeight: 1080,
+  play: jest.fn().mockResolvedValue(undefined),
+  srcObject: null,
+};
+
+global.HTMLCanvasElement = jest.fn().mockImplementation(() => mockCanvas);
+global.HTMLVideoElement = jest.fn().mockImplementation(() => mockVideo);
+
+// Mock requestAnimationFrame to avoid issues in tests
+global.requestAnimationFrame = jest.fn((cb) => setTimeout(cb, 0));
+global.cancelAnimationFrame = jest.fn();
+
 describe('Virtual Background Studio App Tests', () => {
   beforeEach(() => {
     // Clear all mocks before each test
@@ -30,10 +85,11 @@ describe('Virtual Background Studio App Tests', () => {
   test('1. Cog icon appears in top-right corner', () => {
     render(<App />);
     
+    // Verify cog button exists
     const cogButton = screen.getByRole('button', { name: /⚙️/ });
     expect(cogButton).toBeInTheDocument();
     
-    // Verify it's positioned correctly (top-right)
+    // Verify it's positioned correctly (has the correct class)
     expect(cogButton.closest('.cog-button')).toBeInTheDocument();
     console.log('✅ Test 1 PASSED: Cog icon found in top-right corner');
   });
@@ -41,12 +97,11 @@ describe('Virtual Background Studio App Tests', () => {
   test('2. Clicking cog icon opens settings panel', async () => {
     render(<App />);
     
-    const cogButton = screen.getByRole('button', { name: /⚙️/ });
-    
-    // Settings should be closed initially
+    // Verify settings are closed initially
     expect(screen.queryByText('Advanced Settings')).not.toBeInTheDocument();
     
-    // Click cog button
+    // Find and click the cog button
+    const cogButton = screen.getByRole('button', { name: /⚙️/ });
     fireEvent.click(cogButton);
     
     // Wait for settings panel to appear
