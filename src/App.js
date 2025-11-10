@@ -11,6 +11,8 @@ function App() {
 
   const [blurEnabled, setBlurEnabled] = useState(true);
   const [mirrorView, setMirrorView] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [blurIntensity, setBlurIntensity] = useState(20);
 
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
@@ -130,6 +132,7 @@ function App() {
         className={`video-bg ${blurEnabled ? "blurred" : ""} ${
           mirrorView ? "mirror" : ""
         }`}
+        style={blurEnabled ? { filter: `blur(${blurIntensity}px)` } : {}}
       />
 
       {/* Foreground person mask */}
@@ -138,14 +141,66 @@ function App() {
         className={`person-canvas ${mirrorView ? "mirror" : ""}`}
       />
 
-      {/* UI Controls (never mirrored) */}
+      {/* Cog button */}
+      <button className="cog-button" onClick={() => setSettingsOpen(true)}>
+        ⚙️
+      </button>
+
+      {/* Settings panel overlay */}
+      {settingsOpen && (
+        <div className="settings-overlay" onClick={() => setSettingsOpen(false)}>
+          <div className="settings-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="settings-header">
+              <h2>Advanced Settings</h2>
+              <button className="close-button" onClick={() => setSettingsOpen(false)}>
+                ×
+              </button>
+            </div>
+            <div className="settings-content">
+              <div className="setting-group">
+                <h3>Background Blur</h3>
+                <label>
+                  <span>
+                    <input
+                      type="checkbox"
+                      checked={blurEnabled}
+                      onChange={(e) => setBlurEnabled(e.target.checked)}
+                    />
+                    Enable Blur
+                  </span>
+                </label>
+                <label>
+                  Blur Intensity: {blurIntensity}px
+                  <input
+                    type="range"
+                    min="5"
+                    max="50"
+                    value={blurIntensity}
+                    onChange={(e) => setBlurIntensity(parseInt(e.target.value))}
+                  />
+                </label>
+              </div>
+              <div className="setting-group">
+                <h3>View Options</h3>
+                <label>
+                  <span>
+                    <input
+                      type="checkbox"
+                      checked={mirrorView}
+                      onChange={(e) => setMirrorView(e.target.checked)}
+                    />
+                    Mirror View
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom controls (only cog icon) */}
       <div className="controls">
-        <button onClick={() => setBlurEnabled((b) => !b)}>
-          {blurEnabled ? "Disable Blur" : "Enable Blur"}
-        </button>
-        <button onClick={() => setMirrorView((m) => !m)}>
-          {mirrorView ? "Normal View" : "Mirror View"}
-        </button>
+        <button onClick={() => setSettingsOpen(true)}>⚙️</button>
       </div>
     </div>
   );
