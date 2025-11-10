@@ -1,24 +1,371 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
+# ========================================
+# 📦 Dependencies & Package Management
+# ========================================
+# Dependencies
 /node_modules
 /.pnp
 .pnp.js
 
-# testing
-/coverage
+# Package manager files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.npm
+.yarn-integrity
+.pnpm-store/
 
-# production
+# ========================================
+# 🏗️ Build & Production
+# ========================================
+# Production build
 /build
+/dist
+/out
+/next
+/.next
+/.turbo
 
-# misc
-.DS_Store
+# Runtime and compiled files
+*.tgz
+*.tar.gz
+*.zip
+*.rar
+*.7z
+
+# ========================================
+# 🧪 Testing & Coverage
+# ========================================
+# Testing
+/coverage
+/cypress/videos
+/cypress/screenshots
+/test-results
+/playwright-report/
+/.nyc_output
+/tmp/
+*.lcov
+
+# ========================================
+# 🌐 Environment Variables
+# ========================================
+# Environment files
+.env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*
+.envrc
+.env.*.local
 
+# Configuration files
+.config
+/.config
+/config.json
+/config.js
+/config.local.js
+
+# ========================================
+# 🎨 IDE & Editor Files
+# ========================================
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# JetBrains IDEs (WebStorm, IntelliJ, etc.)
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Vim
+*.swp
+*.swo
+*~
+.netrwhist
+
+# Sublime Text
+.atom/
+.sublime-project
+.sublime-workspace
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ========================================
+# 🖥️ Operating System Files
+# ========================================
+# macOS
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ========================================
+# 🛠️ Development Tools & Cache
+# ========================================
+# General cache directories
+.cache/
+.parcel-cache/
+.webpack/
+.sass-cache/
+.tern-*
+.stylelintcache
+.eslintcache
+
+# Aider development tool
+.aider*
+aider_*
+
+# Hot reload and dev server
+.hot-update.*
+.webpack-dev-server/
+/dev-server/
+/hmr-client.js
+/manifest.json.hot-update.*
+
+# ========================================
+# 📷 Camera & Media Development
+# ========================================
+# Temporary media files (for camera app development)
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.mkv
+*.webm
+*.m4v
+*.3gp
+*.flv
+
+# Image captures and temporary images
+recordings/
+captures/
+temp-media/
+*.jpg.tmp
+*.png.tmp
+*.webp.tmp
+*.jpeg.tmp
+
+# Media processing cache
+/.media-cache
+/frame-cache
+/processing-temp/
+
+# ========================================
+# 📝 Log Files & Backups
+# ========================================
+# Log files
+*.log
+*.logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.aider*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.rej
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# ========================================
+# ⚙️ Runtime & Process Files
+# ========================================
+# Process files
+*.pid
+*.seed
+*.pid.lock
+*.lock
+*.sock
+*.socket
+
+# Process managers
+.pm2/
+.forever/
+/pids
+/*.pid
+/*.seed
+/*.pid.lock
+
+# ========================================
+# 🎭 Aider & AI Development Tools
+# ========================================
+# Aider specific files
+.aider/
+aider-session
+aider_*
+/ai-assistant/
+/ai-tools/
+*.ai-cache
+
+# Other AI development tools
+/.ai-cache
+/ollama/
+/llama.cpp/
+
+# ========================================
+# 🔧 Misc Development Files
+# ========================================
+# Temporary files
+.tmp/
+.temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~.nib
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Microbundle cache
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# parcel-bundler cache (https://parceljs.org/)
+.cache
+.parcel-cache
+
+# Next.js build output
+.next
+out
+
+# Nuxt.js build / generate output
+.nuxt
+dist
+
+# Storybook build outputs
+.out
+.storybook-out
+
+# Temporary folders
+tmp/
+temp/
+
+# ========================================
+# 🏢 Enterprise & CI/CD
+# ========================================
+# CI/CD files
+.github/
+.gitlab-ci.yml
+.circleci/
+.travis.yml
+/appveyor.yml
+.codecov.yml
+/snyk
+/.snyk
+.remarkrc
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+Dockerfile.dev
+.docker/
+
+# Kubernetes
+*.yaml.local
+*.yml.local
+k8s-local/
+/k8s-manifests/
+
+# ========================================
+# 🎨 CSS Preprocessors
+# ========================================
+# Sass
+.sass-cache/
+*.css.map
+*.sass.map
+*.scss.map
+
+# Less
+*.less.map
+
+# Stylus
+*.styl.map
+
+# ========================================
+# 📊 Analytics & Monitoring
+# ========================================
+# Analytics
+analytics/
+metrics/
+monitoring/
+*.analytics
+.monitoring/
+
+# Performance monitoring
+/perf/
+.webpack-stats.json
+.stats.json
