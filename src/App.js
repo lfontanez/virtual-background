@@ -206,9 +206,14 @@ function App() {
         </div>
       )}
 
-      {/* Bottom controls (optional additional cog icon) */}
+      {/* Bottom controls */}
       <div className="controls">
-        <button onClick={() => setSettingsOpen(true)}>⚙️</button>
+        <button onClick={() => setBlurEnabled(!blurEnabled)}>
+          {blurEnabled ? "Disable Blur" : "Enable Blur"}
+        </button>
+        <button onClick={() => setMirrorView(!mirrorView)}>
+          {mirrorView ? "Normal View" : "Mirror View"}
+        </button>
       </div>
     </div>
   );
