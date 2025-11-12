@@ -252,20 +252,46 @@ function App() {
     if (showFaceMesh) {
       ctx.save();
       
-      // Define feature landmark indices
+      // Define feature landmark indices (in order to draw contours)
       const features = {
         leftEyebrow: [70, 63, 105, 66, 107, 55, 65, 52, 53, 46],
         rightEyebrow: [300, 293, 334, 296, 336, 285, 295, 282, 283, 276],
-        lips: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95],
-        leftEye: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246],
-        rightEye: [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+        lipsOuter: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95, 61], // Close the loop
+        leftEye: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246, 33], // Close the loop
+        rightEye: [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398, 362] // Close the loop
       };
       
-      // Create sets for fast lookup
+      // Helper function to draw a contour line
+      const drawContour = (indices, color, lineWidth = 1) => {
+        if (indices.length < 2) return;
+        
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        
+        const firstPoint = landmarks[indices[0]];
+        ctx.moveTo(getX(firstPoint), getY(firstPoint));
+        
+        for (let i = 1; i < indices.length; i++) {
+          const point = landmarks[indices[i]];
+          ctx.lineTo(getX(point), getY(point));
+        }
+        
+        ctx.stroke();
+      };
+      
+      // Draw contour lines for each feature
+      drawContour(features.leftEyebrow, '#FFD700', 2);
+      drawContour(features.rightEyebrow, '#FFD700', 2);
+      drawContour(features.lipsOuter, '#FF1493', 2);
+      drawContour(features.leftEye, '#00CED1', 2);
+      drawContour(features.rightEye, '#00CED1', 2);
+      
+      // Create sets for fast lookup (for dot coloring)
       const featureSets = {
         leftEyebrow: new Set(features.leftEyebrow),
         rightEyebrow: new Set(features.rightEyebrow),
-        lips: new Set(features.lips),
+        lips: new Set(features.lipsOuter),
         leftEye: new Set(features.leftEye),
         rightEye: new Set(features.rightEye)
       };
