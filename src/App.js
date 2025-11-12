@@ -214,7 +214,7 @@ function App() {
     // Helper function to get mirrored x coordinate if needed
     const getX = (landmark) => {
       const x = landmark.x * canvas.width;
-      return shouldMirror ? x : canvas.width - x;
+      return shouldMirror ? canvas.width - x : x;
     };
     const getY = (landmark) => landmark.y * canvas.height;
 
