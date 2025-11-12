@@ -37,6 +37,8 @@ function App() {
   const frameLoopRef = useRef(null);
   const faceLandmarksRef = useRef(null); // Store latest landmarks for immediate access
   const onResultsRef = useRef(null); // Store latest onResults callback
+  const frameCountRef = useRef(0); // For frame counting
+  const fpsRef = useRef(0); // FPS counter
 
   // Persistent settings using localStorage
   const [blurEnabled, setBlurEnabled] = useLocalStorage("blurEnabled", true);
@@ -51,6 +53,7 @@ function App() {
   // New state for filters
   const [glassesStyle, setGlassesStyle] = useLocalStorage("glassesStyle", "classic");
   const [beautyIntensity, setBeautyIntensity] = useLocalStorage("beautyIntensity", 50);
+  const [showFPS, setShowFPS] = useLocalStorage("showFPS", false);
 
   // Particle system ref
   const particleSystemRef = useRef(null);
@@ -59,6 +62,7 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceLandmarks, setFaceLandmarks] = useState(null);
+  const [fps, setFps] = useState(0);
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
@@ -208,12 +212,16 @@ function App() {
     };
     const getY = (landmark) => landmark.y * canvas.height;
 
-    // Apply beauty filter if enabled
-    if (selectedFilter === "beauty" || selectedFilter === "fire") {
+    // PERFORMANCE: Throttle beauty filter to every 3rd frame for heavy operations
+    const frameCount = frameCountRef.current++;
+    const applyBeauty = (selectedFilter === "beauty" || selectedFilter === "fire") && 
+                       (frameCount % 3 === 0 || beautyIntensity > 50);
+    
+    if (applyBeauty) {
       applySkinSmoothing(ctx, canvas, landmarks, beautyIntensity / 100);
     }
 
-    // Apply glasses filter
+    // Apply glasses filter (lighter operation, can run every frame)
     if (selectedFilter === "glasses" || selectedFilter === "beauty" || selectedFilter === "fire") {
       renderGlasses(ctx, landmarks, glassesStyle, canvas, shouldMirror);
     }

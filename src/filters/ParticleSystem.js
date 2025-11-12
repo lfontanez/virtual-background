@@ -115,23 +115,27 @@ export class ParticleSystem {
       this.accumulator -= 1;
     }
 
-    // Update particles
+    // Update particles in reverse order for efficient removal
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const particle = this.particles[i];
       particle.update(dt);
 
-      // Remove dead particles
+      // Remove dead particles (optimized: directly swap with last element)
       if (particle.age >= particle.maxAge || particle.opacity <= 0) {
+        const lastParticle = this.particles.pop();
+        if (i < this.particles.length) {
+          this.particles[i] = lastParticle;
+        }
         this.pool.push(particle);
-        this.particles.splice(i, 1);
       }
     }
 
-    // Limit particle count
+    // Strictly enforce max particles limit
     if (this.particles.length > this.config.maxParticles) {
       const excess = this.particles.length - this.config.maxParticles;
       for (let i = 0; i < excess; i++) {
-        this.pool.push(this.particles.pop());
+        const particle = this.particles.pop();
+        this.pool.push(particle);
       }
     }
   }

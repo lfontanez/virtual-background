@@ -82,14 +82,33 @@ export function createFaceMask(landmarks, canvas) {
  */
 export function applySkinSmoothing(ctx, canvas, landmarks, intensity = 0.5) {
   if (!landmarks || landmarks.length === 0) return;
+  
+  // Early exit if intensity is 0
+  if (intensity <= 0) return;
 
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const data = imageData.data;
   const width = canvas.width;
   const height = canvas.height;
 
-  // Create mask
-  const { faceMask, exclusionRegions } = createFaceMask(landmarks, canvas);
+  // Memoize face mask based on canvas size and landmarks
+  const cacheKey = `${width}x${height}-${landmarks.length}`;
+  let cachedMask = applySkinSmoothing._maskCache?.get(cacheKey);
+  
+  if (!cachedMask) {
+    cachedMask = createFaceMask(landmarks, canvas);
+    if (!applySkinSmoothing._maskCache) {
+      applySkinSmoothing._maskCache = new Map();
+    }
+    // Limit cache size to prevent memory leaks
+    if (applySkinSmoothing._maskCache.size > 10) {
+      const firstKey = applySkinSmoothing._maskCache.keys().next().value;
+      applySkinSmoothing._maskCache.delete(firstKey);
+    }
+    applySkinSmoothing._maskCache.set(cacheKey, cachedMask);
+  }
+
+  const { faceMask, exclusionRegions } = cachedMask;
   
   // Create temporary canvas for mask
   const maskCanvas = document.createElement('canvas');
@@ -106,8 +125,8 @@ export function applySkinSmoothing(ctx, canvas, landmarks, intensity = 0.5) {
 
   const maskData = maskCtx.getImageData(0, 0, width, height).data;
 
-  // Apply bilateral filter
-  const filterRadius = Math.floor(intensity * 10) + 5;
+  // Apply bilateral filter (reduced kernel size for performance)
+  const filterRadius = Math.floor(intensity * 5) + 3; // Reduced from 10 to 5
   const sigmaColor = 50;
   const sigmaSpace = 50;
 
