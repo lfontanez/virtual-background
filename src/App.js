@@ -410,26 +410,38 @@ function App() {
                   >
                     <option value="none">No Filter</option>
                     <option value="glasses">Glasses</option>
-                    <option value="beauty">Beauty</option>
-                    <option value="fire">Fire</option>
+                    <option value="beauty">Beauty Filter</option>
+                    <option value="fire">Fire Effect</option>
+                    <option value="glasses-beauty">Glasses + Beauty</option>
+                    <option value="fire-beauty">Fire + Beauty</option>
                   </select>
                 </label>
-                {selectedFilter === "glasses" && (
+                <div className="face-status">
+                  <span>
+                    Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
+                  </span>
+                </div>
+              </div>
+              <div className="setting-group">
+                <h3>Glasses Options</h3>
+                {(selectedFilter === "glasses" || selectedFilter === "glasses-beauty") && (
                   <label>
                     <span>Glasses Style</span>
                     <select
                       value={glassesStyle}
                       onChange={(e) => setGlassesStyle(e.target.value)}
                     >
-                      {Object.keys(GLASSES_STYLES).map(style => (
-                        <option key={style} value={style}>
-                          {style.charAt(0).toUpperCase() + style.slice(1)}
-                        </option>
-                      ))}
+                      <option value="classic">Classic</option>
+                      <option value="sunglasses">Sunglasses</option>
+                      <option value="round">Round</option>
+                      <option value="cat-eye">Cat-eye</option>
                     </select>
                   </label>
                 )}
-                {selectedFilter === "beauty" && (
+              </div>
+              <div className="setting-group">
+                <h3>Beauty Filter Options</h3>
+                {(selectedFilter === "beauty" || selectedFilter === "glasses-beauty" || selectedFilter === "fire-beauty") && (
                   <label>
                     <span>Beauty Intensity: {beautyIntensity}%</span>
                     <input
@@ -441,11 +453,6 @@ function App() {
                     />
                   </label>
                 )}
-                <div className="face-status">
-                  <span>
-                    Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
-                  </span>
-                </div>
               </div>
               <div className="setting-group">
                 <h3>Face Mesh Visualization</h3>
