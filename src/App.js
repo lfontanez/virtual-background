@@ -229,7 +229,7 @@ function App() {
 
     // Apply glasses filter (lighter operation, can run every frame)
     if (selectedFilter === "glasses") {
-      renderGlasses(ctx, landmarks, glassesStyle, canvas, mirrorView);
+      renderGlasses(ctx, landmarks, glassesStyle, canvas, false);
     }
 
     // Apply fire filter with particle system
@@ -296,11 +296,6 @@ function App() {
     ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Apply mirror transform (inverted from video because we draw from mirrored source)
-    if (!mirrorView) {
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-    }
 
     // Draw segmentation mask
     ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
@@ -328,7 +323,7 @@ function App() {
           };
         }
       }
-      applyFilters(ctx, canvas, currentLandmarks, mirrorView);
+      applyFilters(ctx, canvas, currentLandmarks, false);
     }
 
     ctx.restore();
@@ -367,7 +362,7 @@ function App() {
       {/* Foreground person mask */}
       <canvas
         ref={canvasRef}
-        className="person-canvas"
+        className={`person-canvas ${mirrorView ? "mirror" : ""}`}
       />
 
       {/* Cog button */}
