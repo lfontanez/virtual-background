@@ -17,6 +17,11 @@ body,
   --accent-color: #fff;
   --hover-bg: rgba(255, 255, 255, 0.15);
   --cog-button-bg: rgba(0, 0, 0, 0.7);
+  --primary-color: #4CAF50;
+  --primary-hover: #5bc75f;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* --- VIDEO BACKGROUND --- */
@@ -106,8 +111,9 @@ body,
   color: #fff;
   transform: translateX(100%);
   animation: slideIn 0.3s ease forwards;
-  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.4);
+  box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   border-left: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 
 @keyframes slideIn {
@@ -156,6 +162,28 @@ body,
 
 .settings-content {
   padding: 28px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+
+/* Custom scrollbar styling for webkit browsers */
+.settings-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.settings-content::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+}
+
+.settings-content::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  transition: var(--transition-smooth);
+}
+
+.settings-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .setting-group {
@@ -237,7 +265,7 @@ body,
   color: #fff;
   font-size: 14px;
   outline: none;
-  transition: all 0.2s ease;
+  transition: var(--transition-smooth);
   cursor: pointer;
   backdrop-filter: blur(10px);
 }
@@ -245,12 +273,15 @@ body,
 .setting-group select:hover {
   background: rgba(255, 255, 255, 0.15);
   border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .setting-group select:focus {
   background: rgba(255, 255, 255, 0.2);
-  border-color: #4CAF50;
+  border-color: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+  transform: translateY(-1px);
 }
 
 .setting-group select option {
