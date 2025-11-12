@@ -229,7 +229,7 @@ function App() {
 
     // Apply glasses filter (lighter operation, can run every frame)
     if (selectedFilter === "glasses") {
-      renderGlasses(ctx, landmarks, glassesStyle, canvas, false);
+      renderGlasses(ctx, landmarks, glassesStyle, canvas, true);
     }
 
     // Apply fire filter with particle system
@@ -323,7 +323,7 @@ function App() {
           };
         }
       }
-      applyFilters(ctx, canvas, currentLandmarks, false);
+      applyFilters(ctx, canvas, currentLandmarks, true);
     }
 
     ctx.restore();
