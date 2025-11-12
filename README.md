@@ -35,6 +35,55 @@ A modern React application that brings professional virtual background capabilit
 - 🎯 **AI-Powered Segmentation** - Advanced MediaPipe person detection
 - ⚡ **Zero Configuration** - No downloads, plugins, or setup required
 - 🔒 **Privacy First** - All processing happens locally in your browser
+- 🎭 **Virtual Background Blur** - Adjustable intensity for professional look
+- 👁️ **Real-time Face Detection** - 468 landmarks for precise tracking
+- 🕶️ **Multiple Filter Types** - Glasses, Beauty, and Fire effects
+- 🎛️ **Customizable Filters** - Mix and match filters with adjustable options
+
+## 🎨 Filters
+
+### 🕶️ Glasses Filter
+- **4 Styles Available**: classic, sunglasses, round, cat-eye
+- **Realistic Rendering**: Positioned using facial landmarks for natural look
+- **Dynamic Sizing**: Automatically adjusts to face proportions
+- **Mirror Support**: Works seamlessly with mirror view mode
+
+### 💄 Beauty Filter
+- **Skin Smoothing**: Adjustable intensity from 0-100%
+- **Smart Exclusions**: Preserves eyes, lips, and eyebrows naturally
+- **Bilateral Filter**: Professional-grade smoothing algorithm
+- **Real-time Processing**: Smooth performance without lag
+
+### 🔥 Fire Filter
+- **Particle System**: Physics-based flame simulation
+- **Dynamic Effects**: Realistic fire behavior with gravity and cooling
+- **Customizable Emission**: Adjustable particle rate and lifetime
+- **Performance Optimized**: Object pooling for efficient memory usage
+
+### 🎭 Filter Combinations
+- **Mix & Match**: Combine multiple filters simultaneously
+- **Independent Controls**: Adjust each filter without affecting others
+- **Smart Rendering**: Optimized pipeline for multiple effects
+- **Preset Options**: Save and load favorite filter combinations
+
+## ⚡ Performance
+
+- **Optimized Rendering**: 30-60 FPS on modern devices
+- **Object Pooling**: Efficient particle system memory management
+- **Canvas Pipeline**: Optimized 2D rendering for smooth performance
+- **Adaptive Quality**: Automatically adjusts based on device capabilities
+- **Efficient Landmarks**: 468-point face mesh with minimal overhead
+- **Smart Caching**: Memoized face masks for beauty filter
+
+## 🔧 Technical Details
+
+- **MediaPipe Face Mesh**: 468 precise facial landmarks for accurate tracking
+- **Canvas 2D API**: High-performance graphics rendering
+- **Modular Architecture**: Clean filter system in `src/filters/` directory
+- **LocalStorage Persistence**: Settings saved automatically
+- **React Hooks**: Modern state management with useRef and useCallback
+- **WebRTC**: Native camera access with getUserMedia
+- **ES6+ Modules**: Modern JavaScript with import/export
 
 ## 🎥 Demo Experience
 
@@ -55,6 +104,7 @@ Upon launching the application, users will see:
 |------------|---------|---------|
 | **React** | Frontend framework & component architecture | 19.2.0 |
 | **MediaPipe SelfieSegmentation** | AI-powered person segmentation | ^0.1.1675465747 |
+| **MediaPipe Face Mesh** | 468-point facial landmark detection | ^0.5.1675465747 |
 | **Canvas API** | Real-time graphics rendering & image processing | Modern |
 | **WebRTC** | Camera access & video streaming | Native |
 | **CSS3** | Styling & responsive layout | Modern |
@@ -155,8 +205,11 @@ We welcome contributions! Here's how you can help:
 - 🎨 Background image replacement
 - 🎭 Multiple blur intensity levels
 - 📸 Screenshot/capture functionality
-- 🎪 Fun filter effects
+- 🎪 More filter effects (hats, mustaches, etc.)
 - 💾 Background customization options
+- 🎵 Audio-reactive filters
+- 🌐 Cloud-based filter sharing
+- 📊 Performance analytics dashboard
 
 ## 📄 License
 
