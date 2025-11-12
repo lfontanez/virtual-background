@@ -351,7 +351,7 @@ function App() {
         playsInline
         muted
         className={`video-bg ${blurEnabled ? "blurred" : ""} ${
-          !mirrorView ? "mirror" : ""
+          mirrorView ? "mirror" : ""
         }`}
         style={blurEnabled ? { 
           filter: `blur(${blurIntensity}px)`,
