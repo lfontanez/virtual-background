@@ -24,6 +24,22 @@ body,
   --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* --- BACKGROUND CONTAINER --- */
+.background-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.background-container.has-custom-bg {
+  opacity: 1;
+}
+
 /* --- VIDEO BACKGROUND --- */
 .video-bg {
   position: absolute;
@@ -33,6 +49,7 @@ body,
   height: 100vh;
   object-fit: cover;
   transition: filter 0.3s ease;
+  z-index: 2;
 }
 
 /* Smooth GPU blur with dynamic intensity */
@@ -49,11 +66,17 @@ body,
   height: 100vh;
   object-fit: cover;
   pointer-events: none;
+  z-index: 3;
 }
 
 /* Mirror transform for video and canvas only */
 .mirror {
   transform: scaleX(-1);
+}
+
+/* Hide video when using background replacement */
+.hidden {
+  display: none !important;
 }
 
 /* --- COG BUTTON (TOP) --- */

@@ -47,6 +47,7 @@ function App() {
 
   // Persistent settings using localStorage
   const [blurEnabled, setBlurEnabled] = useLocalStorage("blurEnabled", true);
+  const [backgroundMode, setBackgroundMode] = useLocalStorage("backgroundMode", "blur"); // "blur" | "replace"
   const [mirrorView, setMirrorView] = useLocalStorage("mirrorView", true);
   const [blurIntensity, setBlurIntensity] = useLocalStorage("blurIntensity", 20);
   const [selectedFilter, setSelectedFilter] = useLocalStorage("selectedFilter", "none");
@@ -69,6 +70,7 @@ function App() {
   const [faceLandmarks, setFaceLandmarks] = useState(null);
   const [fps, setFps] = useState(0);
   const [activeTab, setActiveTab] = useLocalStorage("activeTab", "filters");
+  const [debugMode, setDebugMode] = useState(false); // Debug flag to test background without segmentation
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
@@ -354,16 +356,30 @@ function App() {
     ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Debug logging
+    if (frameCountRef.current % 60 === 0) { // Log every 60 frames
+      console.log('🎨 Rendering frame:', {
+        backgroundMode,
+        canvasSize: `${canvas.width}x${canvas.height}`
+      });
+    }
 
-    // Draw segmentation mask
-    ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
+    // No background drawing needed - handled by CSS background
 
-    // Keep only the person (foreground)
-    ctx.globalCompositeOperation = "source-in";
-    ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+    // Draw segmentation mask (skip in debug mode)
+    if (!debugMode) {
+      console.log('🎭 Drawing segmentation mask');
+      ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
 
-    // Reset composite operation for overlays
-    ctx.globalCompositeOperation = "source-over";
+      // Keep only the person (foreground)
+      ctx.globalCompositeOperation = "source-in";
+      ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+      // Reset composite operation for overlays
+      ctx.globalCompositeOperation = "source-over";
+    } else {
+      console.log('🐛 Debug mode: Skipping segmentation mask');
+    }
 
     // Apply filters on top - use ref for latest landmarks
     // Pass mirror state to match canvas transform
@@ -385,7 +401,7 @@ function App() {
     }
 
     ctx.restore();
-  }, [mirrorView, applyFilters, selectedFilter]);
+  }, [mirrorView, applyFilters, selectedFilter, backgroundMode]);
 
   // Update ref whenever onResults changes
   useEffect(() => {
@@ -402,16 +418,27 @@ function App() {
 
   return (
     <div className="App">
-      {/* Blurred webcam background */}
+      {/* Background container */}
+      <div 
+        className={`background-container ${backgroundMode === 'replace' ? 'has-custom-bg' : ''}`}
+        style={backgroundMode === 'replace' ? {
+          backgroundImage: `url('/background.jpg')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        } : {}}
+      />
+      
+      {/* Blurred webcam background - hidden when using background replacement */}
       <video
         ref={videoRef}
         autoPlay
         playsInline
         muted
-        className={`video-bg ${blurEnabled ? "blurred" : ""} ${
+        className={`video-bg ${backgroundMode === 'blur' && blurEnabled ? "blurred" : ""} ${
           mirrorView ? "mirror" : ""
-        }`}
-        style={blurEnabled ? { 
+        } ${backgroundMode === 'replace' ? 'hidden' : ''}`}
+        style={backgroundMode === 'blur' && blurEnabled ? { 
           filter: `blur(${blurIntensity}px)`,
           '--blur-intensity': `${blurIntensity}px`
         } : {}}
@@ -540,11 +567,27 @@ function App() {
               {/* Display Tab */}
               {activeTab === "display" && (
                 <>
-                  <SettingCard title="Background" icon="🌄">
+                  <SettingCard title="Background Mode" icon="🌄">
+                    <ToggleSwitch
+                      checked={backgroundMode === 'replace'}
+                      onChange={(checked) => setBackgroundMode(checked ? 'replace' : 'blur')}
+                      label={`Background Replacement ${backgroundMode === 'replace' ? 'ON' : 'OFF'}`}
+                    />
+                    <div style={{ 
+                      fontSize: '12px', 
+                      color: '#4CAF50',
+                      marginTop: '8px'
+                    }}>
+                      ✅ Using background.jpg from public folder
+                    </div>
+                  </SettingCard>
+
+                  <SettingCard title="Background Blur" icon="🌫️">
                     <ToggleSwitch
                       checked={blurEnabled}
                       onChange={setBlurEnabled}
                       label="Enable Blur"
+                      disabled={backgroundMode === 'replace'}
                     />
                     <EnhancedSlider
                       min={5}
@@ -553,6 +596,7 @@ function App() {
                       onChange={setBlurIntensity}
                       label="Blur Intensity"
                       unit="px"
+                      disabled={backgroundMode === 'replace'}
                     />
                   </SettingCard>
 
@@ -601,10 +645,23 @@ function App() {
               {/* Advanced Tab */}
               {activeTab === "advanced" && (
                 <>
-                  <SettingCard title="Coming Soon" icon="🚧">
-                    <p style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '14px' }}>
-                      Advanced settings will be available in a future update.
+                  <SettingCard title="Debug Mode" icon="🐛" description="Test background image without segmentation">
+                    <ToggleSwitch
+                      checked={debugMode}
+                      onChange={setDebugMode}
+                      label="Debug Background Only"
+                    />
+                    <p style={{ fontSize: '12px', color: '#aaa', marginTop: '8px' }}>
+                      Shows background image only (no person segmentation) for testing
                     </p>
+                  </SettingCard>
+
+                  <SettingCard title="Background Status" icon="📊">
+                    <div style={{ fontSize: '12px', color: '#ddd' }}>
+                      <div>Mode: {backgroundMode}</div>
+                      <div>Background: background.jpg</div>
+                      <div>Type: CSS Background Image</div>
+                    </div>
                   </SettingCard>
                 </>
               )}
