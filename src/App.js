@@ -229,7 +229,7 @@ function App() {
 
     // Apply glasses filter (lighter operation, can run every frame)
     if (selectedFilter === "glasses" || selectedFilter === "beauty" || selectedFilter === "fire") {
-      renderGlasses(ctx, landmarks, glassesStyle, canvas, !mirrorView);
+      renderGlasses(ctx, landmarks, glassesStyle, canvas, mirrorView);
     }
 
     // Apply fire filter with particle system
