@@ -133,7 +133,7 @@ function App() {
         tracks?.forEach((t) => t.stop());
       }
     };
-  }, []); // 👈 initialize only once!
+  }, [onFaceMeshResults, onResults]); // 👈 initialize only once!
 
   const onFaceMeshResults = useCallback((results) => {
     if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
