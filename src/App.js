@@ -339,6 +339,14 @@ function App() {
     onResultsRef.current = onResults;
   }, [onResults]);
 
+  // Tabs configuration
+  const tabs = [
+    { id: "filters", label: "Filters", icon: "🎨" },
+    { id: "effects", label: "Effects", icon: "✨" },
+    { id: "display", label: "Display", icon: "👁️" },
+    { id: "advanced", label: "Advanced", icon: "⚙️" }
+  ];
+
   return (
     <div className="App">
       {/* Blurred webcam background */}
@@ -378,138 +386,175 @@ function App() {
               </button>
             </div>
             <div className="settings-content">
-              <div className="setting-group">
-                <h3>Background Blur</h3>
-                <label>
-                  <span>
-                    <input
-                      type="checkbox"
-                      checked={blurEnabled}
-                      onChange={(e) => setBlurEnabled(e.target.checked)}
-                    />
-                    Enable Blur
-                  </span>
-                </label>
-                <label>
-                  <span>Blur Intensity: {blurIntensity}px</span>
-                  <input
-                    type="range"
-                    min="5"
-                    max="50"
-                    value={blurIntensity}
-                    onChange={(e) => setBlurIntensity(parseInt(e.target.value))}
-                  />
-                </label>
-              </div>
-              <div className="setting-group">
-                <h3>View Options</h3>
-                <label>
-                  <span>
-                    <input
-                      type="checkbox"
-                      checked={mirrorView}
-                      onChange={(e) => setMirrorView(e.target.checked)}
-                    />
-                    Mirror {mirrorView ? "ON" : "OFF"}
-                  </span>
-                </label>
-              </div>
-              <div className="setting-group">
-                <h3>Face Filters</h3>
-                <label>
-                  <span>Filter Selection</span>
-                  <select
-                    value={selectedFilter}
-                    onChange={(e) => setSelectedFilter(e.target.value)}
-                  >
-                    <option value="none">No Filter</option>
-                    <option value="glasses">Glasses</option>
-                    <option value="beauty">Beauty Filter</option>
-                    <option value="fire">Fire Effect</option>
-                    <option value="glasses-beauty">Glasses + Beauty</option>
-                    <option value="fire-beauty">Fire + Beauty</option>
-                  </select>
-                </label>
-                <div className="face-status">
-                  <span>
-                    Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
-                  </span>
-                </div>
-              </div>
-              <div className="setting-group">
-                <h3>Glasses Options</h3>
-                {(selectedFilter === "glasses" || selectedFilter === "glasses-beauty") && (
-                  <label>
-                    <span>Glasses Style</span>
-                    <select
-                      value={glassesStyle}
-                      onChange={(e) => setGlassesStyle(e.target.value)}
-                    >
-                      <option value="classic">Classic</option>
-                      <option value="sunglasses">Sunglasses</option>
-                      <option value="round">Round</option>
-                      <option value="cat-eye">Cat-eye</option>
-                    </select>
-                  </label>
-                )}
-              </div>
-              <div className="setting-group">
-                <h3>Beauty Filter Options</h3>
-                {(selectedFilter === "beauty" || selectedFilter === "glasses-beauty" || selectedFilter === "fire-beauty") && (
-                  <label>
-                    <span>Beauty Intensity: {beautyIntensity}%</span>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
+              <TabNavigation 
+                tabs={tabs}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+              />
+
+              {/* Filters Tab */}
+              {activeTab === "filters" && (
+                <>
+                  <SettingCard title="Filter Selection" icon="🎭">
+                    <label>
+                      <span>Filter Type</span>
+                      <select
+                        value={selectedFilter}
+                        onChange={(e) => setSelectedFilter(e.target.value)}
+                      >
+                        <option value="none">No Filter</option>
+                        <option value="glasses">Glasses</option>
+                        <option value="beauty">Beauty Filter</option>
+                        <option value="fire">Fire Effect</option>
+                      </select>
+                    </label>
+                    <div className="face-status">
+                      <span>
+                        Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
+                      </span>
+                    </div>
+                  </SettingCard>
+
+                  <SettingCard title="Filter Previews" icon="🖼️" description="Click to select a filter">
+                    <div className="filter-preview-grid">
+                      <FilterPreview
+                        filterType="none"
+                        label="No Filter"
+                        isActive={selectedFilter === "none"}
+                        onClick={() => setSelectedFilter("none")}
+                      />
+                      <FilterPreview
+                        filterType="glasses"
+                        style="classic"
+                        label="Classic"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "classic"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("classic"); }}
+                      />
+                      <FilterPreview
+                        filterType="glasses"
+                        style="sunglasses"
+                        label="Sunglasses"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "sunglasses"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("sunglasses"); }}
+                      />
+                      <FilterPreview
+                        filterType="glasses"
+                        style="round"
+                        label="Round"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "round"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("round"); }}
+                      />
+                      <FilterPreview
+                        filterType="glasses"
+                        style="cat-eye"
+                        label="Cat-eye"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "cat-eye"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("cat-eye"); }}
+                      />
+                      <FilterPreview
+                        filterType="beauty"
+                        label="Beauty"
+                        isActive={selectedFilter === "beauty"}
+                        onClick={() => setSelectedFilter("beauty")}
+                      />
+                      <FilterPreview
+                        filterType="fire"
+                        label="Fire"
+                        isActive={selectedFilter === "fire"}
+                        onClick={() => setSelectedFilter("fire")}
+                      />
+                    </div>
+                  </SettingCard>
+                </>
+              )}
+
+              {/* Effects Tab */}
+              {activeTab === "effects" && (
+                <>
+                  <SettingCard title="Beauty Filter" icon="✨" description="Adjust skin smoothing intensity">
+                    <EnhancedSlider
+                      min={0}
+                      max={100}
                       value={beautyIntensity}
-                      onChange={(e) => setBeautyIntensity(parseInt(e.target.value))}
+                      onChange={setBeautyIntensity}
+                      label="Intensity"
+                      unit="%"
                     />
-                  </label>
-                )}
-              </div>
-              <div className="setting-group">
-                <h3>Face Mesh Visualization</h3>
-                <label>
-                  <span>
-                    <input
-                      type="checkbox"
+                  </SettingCard>
+                </>
+              )}
+
+              {/* Display Tab */}
+              {activeTab === "display" && (
+                <>
+                  <SettingCard title="Background" icon="🌄">
+                    <ToggleSwitch
+                      checked={blurEnabled}
+                      onChange={setBlurEnabled}
+                      label="Enable Blur"
+                    />
+                    <EnhancedSlider
+                      min={5}
+                      max={50}
+                      value={blurIntensity}
+                      onChange={setBlurIntensity}
+                      label="Blur Intensity"
+                      unit="px"
+                    />
+                  </SettingCard>
+
+                  <SettingCard title="View Options" icon="👁️">
+                    <ToggleSwitch
+                      checked={mirrorView}
+                      onChange={setMirrorView}
+                      label={`Mirror View ${mirrorView ? "ON" : "OFF"}`}
+                    />
+                  </SettingCard>
+
+                  <SettingCard title="Face Mesh" icon="🔷" description="Visualize face landmarks">
+                    <ToggleSwitch
                       checked={showFaceMesh}
-                      onChange={(e) => setShowFaceMesh(e.target.checked)}
+                      onChange={setShowFaceMesh}
+                      label="Show Face Mesh"
                     />
-                    Show Face Mesh
-                  </span>
-                </label>
-                <label>
-                  <span>Mesh Color</span>
-                  <input
-                    type="color"
-                    value={meshColor}
-                    onChange={(e) => setMeshColor(e.target.value)}
-                  />
-                </label>
-              </div>
-              <div className="setting-group">
-                <h3>Face Box</h3>
-                <label>
-                  <span>
-                    <input
-                      type="checkbox"
+                    <label>
+                      <span>Mesh Color</span>
+                      <input
+                        type="color"
+                        value={meshColor}
+                        onChange={(e) => setMeshColor(e.target.value)}
+                      />
+                    </label>
+                  </SettingCard>
+
+                  <SettingCard title="Face Box" icon="📦" description="Show bounding box around face">
+                    <ToggleSwitch
                       checked={showFaceBox}
-                      onChange={(e) => setShowFaceBox(e.target.checked)}
+                      onChange={setShowFaceBox}
+                      label="Show Face Box"
                     />
-                    Show Face Box
-                  </span>
-                </label>
-                <label>
-                  <span>Box Color</span>
-                  <input
-                    type="color"
-                    value={boxColor}
-                    onChange={(e) => setBoxColor(e.target.value)}
-                  />
-                </label>
-              </div>
+                    <label>
+                      <span>Box Color</span>
+                      <input
+                        type="color"
+                        value={boxColor}
+                        onChange={(e) => setBoxColor(e.target.value)}
+                      />
+                    </label>
+                  </SettingCard>
+                </>
+              )}
+
+              {/* Advanced Tab */}
+              {activeTab === "advanced" && (
+                <>
+                  <SettingCard title="Coming Soon" icon="🚧">
+                    <p style={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '14px' }}>
+                      Advanced settings will be available in a future update.
+                    </p>
+                  </SettingCard>
+                </>
+              )}
             </div>
           </div>
         </div>
