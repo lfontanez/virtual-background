@@ -328,7 +328,7 @@ function App() {
           };
         }
       }
-      applyFilters(ctx, canvas, currentLandmarks, mirrorView);
+      applyFilters(ctx, canvas, currentLandmarks, !mirrorView);
     }
 
     ctx.restore();
