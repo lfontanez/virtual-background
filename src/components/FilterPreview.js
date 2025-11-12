@@ -23,6 +23,8 @@ function FilterPreview({ filterType, style, isActive, onClick, label }) {
         case 'sunglasses': return '🕶️';
         case 'round': return '🤓';
         case 'cat-eye': return '😎';
+        case 'modern': return '🔷';
+        case 'vintage': return '👔';
         default: return '👓';
       }
     }

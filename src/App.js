@@ -532,6 +532,20 @@ function App() {
                         onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("cat-eye"); }}
                       />
                       <FilterPreview
+                        filterType="glasses"
+                        style="modern"
+                        label="Modern"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "modern"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("modern"); }}
+                      />
+                      <FilterPreview
+                        filterType="glasses"
+                        style="vintage"
+                        label="Vintage"
+                        isActive={selectedFilter === "glasses" && glassesStyle === "vintage"}
+                        onClick={() => { setSelectedFilter("glasses"); setGlassesStyle("vintage"); }}
+                      />
+                      <FilterPreview
                         filterType="beauty"
                         label="Beauty"
                         isActive={selectedFilter === "beauty"}
