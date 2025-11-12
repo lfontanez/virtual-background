@@ -18,6 +18,10 @@ function App() {
   const [selectedFilter, setSelectedFilter] = useState("none");
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceLandmarks, setFaceLandmarks] = useState(null);
+  const [showFaceMesh, setShowFaceMesh] = useState(false);
+  const [showFaceBox, setShowFaceBox] = useState(false);
+  const [meshColor, setMeshColor] = useState("#00ff00");
+  const [boxColor, setBoxColor] = useState("#ff0000");
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
@@ -142,7 +146,7 @@ function App() {
   }, []);
 
   const applyFilters = useCallback((ctx, canvas, landmarks) => {
-    if (!landmarks || selectedFilter === "none") return;
+    if (!landmarks) return;
 
     ctx.save();
 
@@ -214,8 +218,45 @@ function App() {
       }
     }
 
+    // Draw face mesh
+    if (showFaceMesh) {
+      ctx.save();
+      ctx.fillStyle = meshColor;
+      for (const landmark of landmarks) {
+        const x = landmark.x * canvas.width;
+        const y = landmark.y * canvas.height;
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draw face box
+    if (showFaceBox) {
+      let minX = landmarks[0].x * canvas.width;
+      let minY = landmarks[0].y * canvas.height;
+      let maxX = minX;
+      let maxY = minY;
+
+      for (const landmark of landmarks) {
+        const x = landmark.x * canvas.width;
+        const y = landmark.y * canvas.height;
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+
+      ctx.save();
+      ctx.strokeStyle = boxColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+      ctx.restore();
+    }
+
     ctx.restore();
-  }, [selectedFilter]);
+  }, [selectedFilter, showFaceMesh, showFaceBox, meshColor, boxColor]);
 
   const onResults = useCallback((results) => {
     const ctx = contextRef.current;
@@ -244,7 +285,7 @@ function App() {
     }
 
     ctx.restore();
-  }, [mirrorView, faceLandmarks, selectedFilter, applyFilters]);
+  }, [mirrorView, faceLandmarks, selectedFilter, applyFilters, showFaceMesh, showFaceBox, meshColor, boxColor]);
 
   return (
     <div className="App">
@@ -338,6 +379,48 @@ function App() {
                     Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
                   </span>
                 </div>
+              </div>
+              <div className="setting-group">
+                <h3>Face Mesh Visualization</h3>
+                <label>
+                  <span>
+                    <input
+                      type="checkbox"
+                      checked={showFaceMesh}
+                      onChange={(e) => setShowFaceMesh(e.target.checked)}
+                    />
+                    Show Face Mesh
+                  </span>
+                </label>
+                <label>
+                  <span>Mesh Color</span>
+                  <input
+                    type="color"
+                    value={meshColor}
+                    onChange={(e) => setMeshColor(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div className="setting-group">
+                <h3>Face Box</h3>
+                <label>
+                  <span>
+                    <input
+                      type="checkbox"
+                      checked={showFaceBox}
+                      onChange={(e) => setShowFaceBox(e.target.checked)}
+                    />
+                    Show Face Box
+                  </span>
+                </label>
+                <label>
+                  <span>Box Color</span>
+                  <input
+                    type="color"
+                    value={boxColor}
+                    onChange={(e) => setBoxColor(e.target.value)}
+                  />
+                </label>
               </div>
             </div>
           </div>
