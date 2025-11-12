@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
+import { FaceMesh } from "@mediapipe/face_mesh";
 import "./App.css";
 
 function App() {
@@ -7,12 +8,16 @@ function App() {
   const canvasRef = useRef(null);
   const contextRef = useRef(null);
   const selfieRef = useRef(null);
+  const faceMeshRef = useRef(null);
   const frameLoopRef = useRef(null);
 
   const [blurEnabled, setBlurEnabled] = useState(true);
   const [mirrorView, setMirrorView] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [blurIntensity, setBlurIntensity] = useState(20);
+  const [selectedFilter, setSelectedFilter] = useState("none");
+  const [faceDetected, setFaceDetected] = useState(false);
+  const [faceLandmarks, setFaceLandmarks] = useState(null);
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
@@ -23,7 +28,7 @@ function App() {
     const ctx = canvasRef.current.getContext("2d");
     contextRef.current = ctx;
 
-    /** Initialize MediaPipe once */
+    /** Initialize MediaPipe SelfieSegmentation */
     selfieRef.current = new SelfieSegmentation({
       locateFile: (file) =>
         `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`,
@@ -34,19 +39,39 @@ function App() {
       selfieMode: true,
     });
 
+    /** Initialize MediaPipe FaceMesh */
+    faceMeshRef.current = new FaceMesh({
+      locateFile: (file) =>
+        `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`,
+    });
+
+    faceMeshRef.current.setOptions({
+      maxNumFaces: 1,
+      refineLandmarks: true,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5,
+    });
+
+    faceMeshRef.current.onResults(onFaceMeshResults);
+
     selfieRef.current.onResults(onResults);
 
     /** Loop frames -> MediaPipe */
     const sendToMP = async () => {
-      const model = selfieRef.current;
       if (
-        model &&
         videoRef.current &&
         videoRef.current.videoWidth > 0 &&
         videoRef.current.videoHeight > 0
       ) {
         try {
-          await model.send({ image: videoRef.current });
+          // Send to SelfieSegmentation
+          if (selfieRef.current) {
+            await selfieRef.current.send({ image: videoRef.current });
+          }
+          // Send to FaceMesh
+          if (faceMeshRef.current) {
+            await faceMeshRef.current.send({ image: videoRef.current });
+          }
         } catch (err) {
           // stop if model closed or wasm deleted
           if (/deleted object/i.test(err.message)) return;
@@ -95,11 +120,105 @@ function App() {
       window.removeEventListener("resize", handleResize);
       if (frameLoopRef.current) cancelAnimationFrame(frameLoopRef.current);
       if (selfieRef.current) selfieRef.current.close();
+      if (faceMeshRef.current) faceMeshRef.current.close();
       selfieRef.current = null;
+      faceMeshRef.current = null;
       const tracks = videoRef.current?.srcObject?.getTracks();
       tracks?.forEach((t) => t.stop());
     };
   }, []); // 👈 initialize only once!
+
+  /** Face Mesh results callback */
+  const onFaceMeshResults = (results) => {
+    if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+      setFaceDetected(true);
+      setFaceLandmarks(results.multiFaceLandmarks[0]);
+    } else {
+      setFaceDetected(false);
+      setFaceLandmarks(null);
+    }
+  };
+
+  /** Apply filter overlays */
+  const applyFilters = (ctx, canvas, landmarks) => {
+    if (!landmarks || selectedFilter === "none") return;
+
+    ctx.save();
+
+    if (selectedFilter === "glasses") {
+      // Glasses filter coordinates (approximate eye positions)
+      const leftEye = landmarks[33]; // Left eye outer corner
+      const rightEye = landmarks[263]; // Right eye outer corner
+      const nose = landmarks[1]; // Nose tip
+
+      if (leftEye && rightEye && nose) {
+        const leftEyeX = leftEye.x * canvas.width;
+        const leftEyeY = leftEye.y * canvas.height;
+        const rightEyeX = rightEye.x * canvas.width;
+        const rightEyeY = rightEye.y * canvas.height;
+        const noseX = nose.x * canvas.width;
+        const noseY = nose.y * canvas.height;
+
+        const eyeDistance = Math.sqrt(
+          Math.pow(rightEyeX - leftEyeX, 2) + Math.pow(rightEyeY - leftEyeY, 2)
+        );
+
+        // Draw glasses frame
+        const frameWidth = eyeDistance * 1.2;
+        const frameHeight = eyeDistance * 0.4;
+        const centerX = (leftEyeX + rightEyeX) / 2;
+        const centerY = (leftEyeY + rightEyeY) / 2;
+
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+
+        // Left lens
+        ctx.beginPath();
+        ctx.ellipse(
+          leftEyeX - eyeDistance * 0.1,
+          centerY,
+          frameWidth * 0.3,
+          frameHeight,
+          0,
+          0,
+          2 * Math.PI
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        // Right lens
+        ctx.beginPath();
+        ctx.ellipse(
+          rightEyeX + eyeDistance * 0.1,
+          centerY,
+          frameWidth * 0.3,
+          frameHeight,
+          0,
+          0,
+          2 * Math.PI
+        );
+        ctx.fill();
+        ctx.stroke();
+
+        // Bridge
+        ctx.beginPath();
+        ctx.moveTo(leftEyeX + frameWidth * 0.3, centerY);
+        ctx.lineTo(rightEyeX - frameWidth * 0.3, centerY);
+        ctx.stroke();
+
+        // Temples (sides)
+        ctx.beginPath();
+        ctx.moveTo(leftEyeX - frameWidth * 0.3, centerY);
+        ctx.lineTo(leftEyeX - frameWidth * 0.5, centerY);
+        ctx.moveTo(rightEyeX + frameWidth * 0.3, centerY);
+        ctx.lineTo(rightEyeX + frameWidth * 0.5, centerY);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  };
 
   /** Drawing results callback */
   const onResults = (results) => {
@@ -122,6 +241,11 @@ function App() {
     // Keep only the person (foreground)
     ctx.globalCompositeOperation = "source-in";
     ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+
+    // Apply filters on top
+    if (faceLandmarks && selectedFilter !== "none") {
+      applyFilters(ctx, canvas, faceLandmarks);
+    }
 
     ctx.restore();
   };
@@ -200,6 +324,24 @@ function App() {
                     Mirror View
                   </span>
                 </label>
+              </div>
+              <div className="setting-group">
+                <h3>Face Filters</h3>
+                <label>
+                  <span>Filter Selection</span>
+                  <select
+                    value={selectedFilter}
+                    onChange={(e) => setSelectedFilter(e.target.value)}
+                  >
+                    <option value="none">No Filter</option>
+                    <option value="glasses">Glasses</option>
+                  </select>
+                </label>
+                <div className="face-status">
+                  <span>
+                    Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
