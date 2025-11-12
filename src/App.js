@@ -3,6 +3,28 @@ import { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
 import { FaceMesh } from "@mediapipe/face_mesh";
 import "./App.css";
 
+// Custom hook for localStorage persistence
+function useLocalStorage(key, defaultValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved !== null ? JSON.parse(saved) : defaultValue;
+    } catch {
+      return defaultValue;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.error(`Error saving ${key} to localStorage:`, error);
+    }
+  }, [key, value]);
+
+  return [value, setValue];
+}
+
 function App() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -10,18 +32,23 @@ function App() {
   const selfieRef = useRef(null);
   const faceMeshRef = useRef(null);
   const frameLoopRef = useRef(null);
+  const faceLandmarksRef = useRef(null); // Store latest landmarks for immediate access
+  const onResultsRef = useRef(null); // Store latest onResults callback
 
-  const [blurEnabled, setBlurEnabled] = useState(true);
-  const [mirrorView, setMirrorView] = useState(true);
+  // Persistent settings using localStorage
+  const [blurEnabled, setBlurEnabled] = useLocalStorage("blurEnabled", true);
+  const [mirrorView, setMirrorView] = useLocalStorage("mirrorView", true);
+  const [blurIntensity, setBlurIntensity] = useLocalStorage("blurIntensity", 20);
+  const [selectedFilter, setSelectedFilter] = useLocalStorage("selectedFilter", "none");
+  const [showFaceMesh, setShowFaceMesh] = useLocalStorage("showFaceMesh", false);
+  const [showFaceBox, setShowFaceBox] = useLocalStorage("showFaceBox", false);
+  const [meshColor, setMeshColor] = useLocalStorage("meshColor", "#00ff00");
+  const [boxColor, setBoxColor] = useLocalStorage("boxColor", "#ff0000");
+
+  // Non-persistent state
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [blurIntensity, setBlurIntensity] = useState(20);
-  const [selectedFilter, setSelectedFilter] = useState("none");
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceLandmarks, setFaceLandmarks] = useState(null);
-  const [showFaceMesh, setShowFaceMesh] = useState(false);
-  const [showFaceBox, setShowFaceBox] = useState(false);
-  const [meshColor, setMeshColor] = useState("#00ff00");
-  const [boxColor, setBoxColor] = useState("#ff0000");
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
@@ -59,7 +86,12 @@ function App() {
 
     faceMeshRef.current.onResults(onFaceMeshResults);
 
-    selfieRef.current.onResults(onResults);
+    // Wrapper to always use latest onResults callback
+    selfieRef.current.onResults((results) => {
+      if (onResultsRef.current) {
+        onResultsRef.current(results);
+      }
+    });
 
     /** Loop frames -> MediaPipe */
     const sendToMP = async () => {
@@ -133,22 +165,32 @@ function App() {
         tracks?.forEach((t) => t.stop());
       }
     };
-  }, [onFaceMeshResults, onResults]); // 👈 initialize only once!
+  }, []); // 👈 initialize only once!
 
   const onFaceMeshResults = useCallback((results) => {
     if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+      const landmarks = results.multiFaceLandmarks[0];
+      faceLandmarksRef.current = landmarks; // Store in ref for immediate access
       setFaceDetected(true);
-      setFaceLandmarks(results.multiFaceLandmarks[0]);
+      setFaceLandmarks(landmarks); // Also update state for UI
     } else {
+      faceLandmarksRef.current = null;
       setFaceDetected(false);
       setFaceLandmarks(null);
     }
   }, []);
 
-  const applyFilters = useCallback((ctx, canvas, landmarks) => {
+  const applyFilters = useCallback((ctx, canvas, landmarks, shouldMirror) => {
     if (!landmarks) return;
 
     ctx.save();
+
+    // Helper function to get mirrored x coordinate if needed
+    const getX = (landmark) => {
+      const x = landmark.x * canvas.width;
+      return shouldMirror ? canvas.width - x : x;
+    };
+    const getY = (landmark) => landmark.y * canvas.height;
 
     if (selectedFilter === "glasses") {
       // Glasses filter coordinates (approximate eye positions)
@@ -156,10 +198,10 @@ function App() {
       const rightEye = landmarks[263]; // Right eye outer corner
 
       if (leftEye && rightEye) {
-        const leftEyeX = leftEye.x * canvas.width;
-        const leftEyeY = leftEye.y * canvas.height;
-        const rightEyeX = rightEye.x * canvas.width;
-        const rightEyeY = rightEye.y * canvas.height;
+        const leftEyeX = getX(leftEye);
+        const leftEyeY = getY(leftEye);
+        const rightEyeX = getX(rightEye);
+        const rightEyeY = getY(rightEye);
 
         const eyeDistance = Math.sqrt(
           Math.pow(rightEyeX - leftEyeX, 2) + Math.pow(rightEyeY - leftEyeY, 2)
@@ -223,8 +265,8 @@ function App() {
       ctx.save();
       ctx.fillStyle = meshColor;
       for (const landmark of landmarks) {
-        const x = landmark.x * canvas.width;
-        const y = landmark.y * canvas.height;
+        const x = getX(landmark);
+        const y = getY(landmark);
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, 2 * Math.PI);
         ctx.fill();
@@ -234,14 +276,14 @@ function App() {
 
     // Draw face box
     if (showFaceBox) {
-      let minX = landmarks[0].x * canvas.width;
-      let minY = landmarks[0].y * canvas.height;
+      let minX = getX(landmarks[0]);
+      let minY = getY(landmarks[0]);
       let maxX = minX;
       let maxY = minY;
 
       for (const landmark of landmarks) {
-        const x = landmark.x * canvas.width;
-        const y = landmark.y * canvas.height;
+        const x = getX(landmark);
+        const y = getY(landmark);
         if (x < minX) minX = x;
         if (y < minY) minY = y;
         if (x > maxX) maxX = x;
@@ -266,8 +308,8 @@ function App() {
     ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Mirror horizontally if enabled
-    if (mirrorView) {
+    // Apply mirror transform (inverted from video because we draw from mirrored source)
+    if (!mirrorView) {
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
     }
@@ -279,13 +321,23 @@ function App() {
     ctx.globalCompositeOperation = "source-in";
     ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
 
-    // Apply filters on top
-    if (faceLandmarks && selectedFilter !== "none") {
-      applyFilters(ctx, canvas, faceLandmarks);
+    // Reset composite operation for overlays
+    ctx.globalCompositeOperation = "source-over";
+
+    // Apply filters on top - use ref for latest landmarks
+    // Pass mirror state to match canvas transform
+    const currentLandmarks = faceLandmarksRef.current;
+    if (currentLandmarks) {
+      applyFilters(ctx, canvas, currentLandmarks, mirrorView);
     }
 
     ctx.restore();
-  }, [mirrorView, faceLandmarks, selectedFilter, applyFilters, showFaceMesh, showFaceBox, meshColor, boxColor]);
+  }, [mirrorView, applyFilters]);
+
+  // Update ref whenever onResults changes
+  useEffect(() => {
+    onResultsRef.current = onResults;
+  }, [onResults]);
 
   return (
     <div className="App">
@@ -307,7 +359,7 @@ function App() {
       {/* Foreground person mask */}
       <canvas
         ref={canvasRef}
-        className={`person-canvas ${mirrorView ? "mirror" : ""}`}
+        className="person-canvas"
       />
 
       {/* Cog button */}
@@ -358,7 +410,7 @@ function App() {
                       checked={mirrorView}
                       onChange={(e) => setMirrorView(e.target.checked)}
                     />
-                    Mirror View
+                    Mirror {mirrorView ? "ON" : "OFF"}
                   </span>
                 </label>
               </div>
@@ -426,16 +478,6 @@ function App() {
           </div>
         </div>
       )}
-
-      {/* Bottom controls */}
-      <div className="controls">
-        <button onClick={() => setBlurEnabled(!blurEnabled)}>
-          {blurEnabled ? "Disable Blur" : "Enable Blur"}
-        </button>
-        <button onClick={() => setMirrorView(!mirrorView)}>
-          {mirrorView ? "Normal View" : "Mirror View"}
-        </button>
-      </div>
     </div>
   );
 }
