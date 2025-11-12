@@ -99,7 +99,7 @@ function calculateGlassesPosition(landmarks, style, canvas) {
  * @param {HTMLCanvasElement} canvas - Canvas element
  * @param {boolean} shouldMirror - Whether to mirror the rendering
  */
-export function renderGlasses(ctx, landmarks, styleName = 'classic', canvas, shouldMirror = false) {
+export function renderGlasses(ctx, landmarks, styleName = 'classic', canvas, shouldMirror ) {
   const style = GLASSES_STYLES[styleName] || GLASSES_STYLES.classic;
   const position = calculateGlassesPosition(landmarks, style, canvas);
   

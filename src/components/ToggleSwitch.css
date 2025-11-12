@@ -1,0 +1,129 @@
+.toggle-switch-container {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.toggle-switch-container.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toggle-switch-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-switch-container.disabled .toggle-switch-label {
+  cursor: not-allowed;
+}
+
+.toggle-label-text {
+  font-size: 14px;
+  color: #e0e0e0;
+  font-weight: 500;
+}
+
+.toggle-switch-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.toggle-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-switch-slider {
+  position: relative;
+  display: block;
+  width: 48px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.toggle-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+  border-radius: 50%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Checked state */
+.toggle-switch-input:checked + .toggle-switch-slider {
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  border-color: rgba(76, 175, 80, 0.3);
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.3);
+}
+
+.toggle-switch-input:checked + .toggle-switch-slider .toggle-switch-thumb {
+  transform: translateX(24px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Hover state */
+.toggle-switch-label:hover .toggle-switch-slider {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.toggle-switch-input:checked + .toggle-switch-slider:hover {
+  background: linear-gradient(135deg, #5bc75f 0%, #4CAF50 100%);
+}
+
+/* Focus state */
+.toggle-switch-input:focus-visible + .toggle-switch-slider {
+  outline: 2px solid #4CAF50;
+  outline-offset: 2px;
+}
+
+/* Disabled state */
+.toggle-switch-container.disabled .toggle-switch-slider {
+  background: rgba(255, 255, 255, 0.1);
+  cursor: not-allowed;
+}
+
+.toggle-switch-container.disabled .toggle-switch-thumb {
+  background: #999;
+}
+
+/* Active/pressed state */
+.toggle-switch-input:active:not(:disabled) + .toggle-switch-slider .toggle-switch-thumb {
+  width: 22px;
+}
+
+.toggle-switch-input:checked:active:not(:disabled) + .toggle-switch-slider .toggle-switch-thumb {
+  transform: translateX(20px);
+}
+
+/* Mobile touch targets */
+@media (max-width: 768px) {
+  .toggle-switch-slider {
+    width: 52px;
+    height: 28px;
+  }
+
+  .toggle-switch-thumb {
+    width: 22px;
+    height: 22px;
+    top: 2px;
+  }
+
+  .toggle-switch-input:checked + .toggle-switch-slider .toggle-switch-thumb {
+    transform: translateX(24px);
+  }
+}
