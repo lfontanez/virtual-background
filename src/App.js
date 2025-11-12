@@ -228,7 +228,7 @@ function App() {
     }
 
     // Apply glasses filter (lighter operation, can run every frame)
-    if (selectedFilter === "glasses" || selectedFilter === "beauty" || selectedFilter === "fire") {
+    if (selectedFilter === "glasses") {
       renderGlasses(ctx, landmarks, glassesStyle, canvas, mirrorView);
     }
 
@@ -328,7 +328,7 @@ function App() {
           };
         }
       }
-      applyFilters(ctx, canvas, currentLandmarks, !mirrorView);
+      applyFilters(ctx, canvas, currentLandmarks, mirrorView);
     }
 
     ctx.restore();
