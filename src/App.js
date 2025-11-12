@@ -27,6 +27,7 @@ function App() {
   useEffect(() => {
     const ctx = canvasRef.current.getContext("2d");
     contextRef.current = ctx;
+    const videoEl = videoRef.current;
 
     /** Initialize MediaPipe SelfieSegmentation */
     selfieRef.current = new SelfieSegmentation({
@@ -59,18 +60,18 @@ function App() {
     /** Loop frames -> MediaPipe */
     const sendToMP = async () => {
       if (
-        videoRef.current &&
-        videoRef.current.videoWidth > 0 &&
-        videoRef.current.videoHeight > 0
+        videoEl &&
+        videoEl.videoWidth > 0 &&
+        videoEl.videoHeight > 0
       ) {
         try {
           // Send to SelfieSegmentation
           if (selfieRef.current) {
-            await selfieRef.current.send({ image: videoRef.current });
+            await selfieRef.current.send({ image: videoEl });
           }
           // Send to FaceMesh
           if (faceMeshRef.current) {
-            await faceMeshRef.current.send({ image: videoRef.current });
+            await faceMeshRef.current.send({ image: videoEl });
           }
         } catch (err) {
           // stop if model closed or wasm deleted
@@ -123,7 +124,6 @@ function App() {
       if (faceMeshRef.current) faceMeshRef.current.close();
       selfieRef.current = null;
       faceMeshRef.current = null;
-      const videoEl = videoRef.current;
       if (videoEl) {
         const tracks = videoEl.srcObject?.getTracks();
         tracks?.forEach((t) => t.stop());
