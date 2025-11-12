@@ -362,7 +362,7 @@ function App() {
       {/* Foreground person mask */}
       <canvas
         ref={canvasRef}
-        className={`person-canvas ${mirrorView ? "mirror" : ""}`}
+        className={`person-canvas ${!mirrorView ? "mirror" : ""}`}
       />
 
       {/* Cog button */}
