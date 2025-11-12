@@ -5,6 +5,11 @@ import { renderGlasses, GLASSES_STYLES } from "./filters/GlassesRenderer";
 import { applySkinSmoothing } from "./filters/BeautyFilter";
 import { ParticleSystem } from "./filters/ParticleSystem";
 import "./App.css";
+import TabNavigation from "./components/TabNavigation";
+import ToggleSwitch from "./components/ToggleSwitch";
+import EnhancedSlider from "./components/EnhancedSlider";
+import SettingCard from "./components/SettingCard";
+import FilterPreview from "./components/FilterPreview";
 
 // Custom hook for localStorage persistence
 function useLocalStorage(key, defaultValue) {
@@ -63,6 +68,7 @@ function App() {
   const [faceDetected, setFaceDetected] = useState(false);
   const [faceLandmarks, setFaceLandmarks] = useState(null);
   const [fps, setFps] = useState(0);
+  const [activeTab, setActiveTab] = useLocalStorage("activeTab", "filters");
 
   // Update CSS variable when blur intensity changes
   useEffect(() => {
