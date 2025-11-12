@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
 import { FaceMesh } from "@mediapipe/face_mesh";
 import "./App.css";
@@ -123,13 +123,15 @@ function App() {
       if (faceMeshRef.current) faceMeshRef.current.close();
       selfieRef.current = null;
       faceMeshRef.current = null;
-      const tracks = videoRef.current?.srcObject?.getTracks();
-      tracks?.forEach((t) => t.stop());
+      const videoEl = videoRef.current;
+      if (videoEl) {
+        const tracks = videoEl.srcObject?.getTracks();
+        tracks?.forEach((t) => t.stop());
+      }
     };
   }, []); // 👈 initialize only once!
 
-  /** Face Mesh results callback */
-  const onFaceMeshResults = (results) => {
+  const onFaceMeshResults = useCallback((results) => {
     if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
       setFaceDetected(true);
       setFaceLandmarks(results.multiFaceLandmarks[0]);
@@ -137,10 +139,9 @@ function App() {
       setFaceDetected(false);
       setFaceLandmarks(null);
     }
-  };
+  }, []);
 
-  /** Apply filter overlays */
-  const applyFilters = (ctx, canvas, landmarks) => {
+  const applyFilters = useCallback((ctx, canvas, landmarks) => {
     if (!landmarks || selectedFilter === "none") return;
 
     ctx.save();
@@ -149,15 +150,12 @@ function App() {
       // Glasses filter coordinates (approximate eye positions)
       const leftEye = landmarks[33]; // Left eye outer corner
       const rightEye = landmarks[263]; // Right eye outer corner
-      const nose = landmarks[1]; // Nose tip
 
-      if (leftEye && rightEye && nose) {
+      if (leftEye && rightEye) {
         const leftEyeX = leftEye.x * canvas.width;
         const leftEyeY = leftEye.y * canvas.height;
         const rightEyeX = rightEye.x * canvas.width;
         const rightEyeY = rightEye.y * canvas.height;
-        const noseX = nose.x * canvas.width;
-        const noseY = nose.y * canvas.height;
 
         const eyeDistance = Math.sqrt(
           Math.pow(rightEyeX - leftEyeX, 2) + Math.pow(rightEyeY - leftEyeY, 2)
@@ -166,7 +164,6 @@ function App() {
         // Draw glasses frame
         const frameWidth = eyeDistance * 1.2;
         const frameHeight = eyeDistance * 0.4;
-        const centerX = (leftEyeX + rightEyeX) / 2;
         const centerY = (leftEyeY + rightEyeY) / 2;
 
         ctx.strokeStyle = "#000000";
@@ -218,10 +215,9 @@ function App() {
     }
 
     ctx.restore();
-  };
+  }, [selectedFilter]);
 
-  /** Drawing results callback */
-  const onResults = (results) => {
+  const onResults = useCallback((results) => {
     const ctx = contextRef.current;
     const canvas = canvasRef.current;
     if (!ctx) return;
@@ -248,7 +244,7 @@ function App() {
     }
 
     ctx.restore();
-  };
+  }, [mirrorView, faceLandmarks, selectedFilter, applyFilters]);
 
   return (
     <div className="App">
