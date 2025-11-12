@@ -248,17 +248,49 @@ function App() {
       }
     }
 
-    // Draw face mesh
+    // Draw face mesh with feature highlighting
     if (showFaceMesh) {
       ctx.save();
-      ctx.fillStyle = meshColor;
-      for (const landmark of landmarks) {
+      
+      // Define feature landmark indices
+      const features = {
+        leftEyebrow: [70, 63, 105, 66, 107, 55, 65, 52, 53, 46],
+        rightEyebrow: [300, 293, 334, 296, 336, 285, 295, 282, 283, 276],
+        lips: [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95],
+        leftEye: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246],
+        rightEye: [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398]
+      };
+      
+      // Create sets for fast lookup
+      const featureSets = {
+        leftEyebrow: new Set(features.leftEyebrow),
+        rightEyebrow: new Set(features.rightEyebrow),
+        lips: new Set(features.lips),
+        leftEye: new Set(features.leftEye),
+        rightEye: new Set(features.rightEye)
+      };
+      
+      // Draw all landmarks with feature-specific colors
+      landmarks.forEach((landmark, index) => {
         const x = getX(landmark);
         const y = getY(landmark);
+        
+        // Determine color based on feature
+        let color = meshColor; // Default color
+        if (featureSets.leftEyebrow.has(index) || featureSets.rightEyebrow.has(index)) {
+          color = '#FFD700'; // Gold for eyebrows
+        } else if (featureSets.lips.has(index)) {
+          color = '#FF1493'; // Deep pink for lips
+        } else if (featureSets.leftEye.has(index) || featureSets.rightEye.has(index)) {
+          color = '#00CED1'; // Dark turquoise for eyes
+        }
+        
+        ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, 2 * Math.PI);
         ctx.fill();
-      }
+      });
+      
       ctx.restore();
     }
 
