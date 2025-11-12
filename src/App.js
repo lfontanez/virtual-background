@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
 import { FaceMesh } from "@mediapipe/face_mesh";
+import { renderGlasses, GLASSES_STYLES } from "./filters/GlassesRenderer";
+import { applySkinSmoothing } from "./filters/BeautyFilter";
+import { ParticleSystem } from "./filters/ParticleSystem";
 import "./App.css";
 
 // Custom hook for localStorage persistence
@@ -44,6 +47,13 @@ function App() {
   const [showFaceBox, setShowFaceBox] = useLocalStorage("showFaceBox", false);
   const [meshColor, setMeshColor] = useLocalStorage("meshColor", "#00ff00");
   const [boxColor, setBoxColor] = useLocalStorage("boxColor", "#ff0000");
+
+  // New state for filters
+  const [glassesStyle, setGlassesStyle] = useLocalStorage("glassesStyle", "classic");
+  const [beautyIntensity, setBeautyIntensity] = useLocalStorage("beautyIntensity", 50);
+
+  // Particle system ref
+  const particleSystemRef = useRef(null);
 
   // Non-persistent state
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -143,6 +153,9 @@ function App() {
 
     startCamera();
 
+    // Initialize particle system
+    particleSystemRef.current = new ParticleSystem({ x: 0, y: 0 });
+
     const handleResize = () => {
       const v = videoRef.current;
       if (v && v.videoWidth && v.videoHeight) {
@@ -160,6 +173,9 @@ function App() {
       if (faceMeshRef.current) faceMeshRef.current.close();
       selfieRef.current = null;
       faceMeshRef.current = null;
+      if (particleSystemRef.current) {
+        particleSystemRef.current = null;
+      }
       if (videoEl) {
         const tracks = videoEl.srcObject?.getTracks();
         tracks?.forEach((t) => t.stop());
@@ -192,71 +208,29 @@ function App() {
     };
     const getY = (landmark) => landmark.y * canvas.height;
 
-    if (selectedFilter === "glasses") {
-      // Glasses filter coordinates (approximate eye positions)
-      const leftEye = landmarks[33]; // Left eye outer corner
-      const rightEye = landmarks[263]; // Right eye outer corner
+    // Apply beauty filter if enabled
+    if (selectedFilter === "beauty" || selectedFilter === "fire") {
+      applySkinSmoothing(ctx, canvas, landmarks, beautyIntensity / 100);
+    }
 
-      if (leftEye && rightEye) {
-        const leftEyeX = getX(leftEye);
-        const leftEyeY = getY(leftEye);
-        const rightEyeX = getX(rightEye);
-        const rightEyeY = getY(rightEye);
+    // Apply glasses filter
+    if (selectedFilter === "glasses" || selectedFilter === "beauty" || selectedFilter === "fire") {
+      renderGlasses(ctx, landmarks, glassesStyle, canvas, shouldMirror);
+    }
 
-        const eyeDistance = Math.sqrt(
-          Math.pow(rightEyeX - leftEyeX, 2) + Math.pow(rightEyeY - leftEyeY, 2)
-        );
-
-        // Draw glasses frame
-        const frameWidth = eyeDistance * 1.2;
-        const frameHeight = eyeDistance * 0.4;
-        const centerY = (leftEyeY + rightEyeY) / 2;
-
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 3;
-        ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
-
-        // Left lens
-        ctx.beginPath();
-        ctx.ellipse(
-          leftEyeX - eyeDistance * 0.1,
-          centerY,
-          frameWidth * 0.3,
-          frameHeight,
-          0,
-          0,
-          2 * Math.PI
-        );
-        ctx.fill();
-        ctx.stroke();
-
-        // Right lens
-        ctx.beginPath();
-        ctx.ellipse(
-          rightEyeX + eyeDistance * 0.1,
-          centerY,
-          frameWidth * 0.3,
-          frameHeight,
-          0,
-          0,
-          2 * Math.PI
-        );
-        ctx.fill();
-        ctx.stroke();
-
-        // Bridge
-        ctx.beginPath();
-        ctx.moveTo(leftEyeX + frameWidth * 0.3, centerY);
-        ctx.lineTo(rightEyeX - frameWidth * 0.3, centerY);
-        ctx.stroke();
-
-        // Temples (sides)
-        ctx.beginPath();
-        ctx.moveTo(leftEyeX - frameWidth * 0.3, centerY);
-        ctx.lineTo(leftEyeX - frameWidth * 0.5, centerY);
-        ctx.moveTo(rightEyeX + frameWidth * 0.3, centerY);
-        ctx.lineTo(rightEyeX + frameWidth * 0.5, centerY);
-        ctx.stroke();
+    // Apply fire filter with particle system
+    if (selectedFilter === "fire") {
+      if (particleSystemRef.current) {
+        // Update particle system from landmarks (mouth)
+        const mouth = landmarks[13]; // Approximate mouth center
+        if (mouth) {
+          particleSystemRef.current.emissionPoint = {
+            x: getX(mouth),
+            y: getY(mouth)
+          };
+        }
+        particleSystemRef.current.update(1/30); // Assuming 30fps
+        particleSystemRef.current.render(ctx);
       }
     }
 
@@ -298,7 +272,7 @@ function App() {
     }
 
     ctx.restore();
-  }, [selectedFilter, showFaceMesh, showFaceBox, meshColor, boxColor]);
+  }, [selectedFilter, showFaceMesh, showFaceBox, meshColor, boxColor, glassesStyle, beautyIntensity]);
 
   const onResults = useCallback((results) => {
     const ctx = contextRef.current;
@@ -328,11 +302,23 @@ function App() {
     // Pass mirror state to match canvas transform
     const currentLandmarks = faceLandmarksRef.current;
     if (currentLandmarks) {
+      // Update particle system emission point based on mouth for fire filter
+      if (selectedFilter === "fire") {
+        const mouth = currentLandmarks[13]; // Approximate mouth center
+        if (mouth && particleSystemRef.current) {
+          const x = mouth.x * canvas.width;
+          const y = mouth.y * canvas.height;
+          particleSystemRef.current.emissionPoint = {
+            x: mirrorView ? canvas.width - x : x,
+            y: y
+          };
+        }
+      }
       applyFilters(ctx, canvas, currentLandmarks, mirrorView);
     }
 
     ctx.restore();
-  }, [mirrorView, applyFilters]);
+  }, [mirrorView, applyFilters, selectedFilter]);
 
   // Update ref whenever onResults changes
   useEffect(() => {
@@ -424,8 +410,37 @@ function App() {
                   >
                     <option value="none">No Filter</option>
                     <option value="glasses">Glasses</option>
+                    <option value="beauty">Beauty</option>
+                    <option value="fire">Fire</option>
                   </select>
                 </label>
+                {selectedFilter === "glasses" && (
+                  <label>
+                    <span>Glasses Style</span>
+                    <select
+                      value={glassesStyle}
+                      onChange={(e) => setGlassesStyle(e.target.value)}
+                    >
+                      {Object.keys(GLASSES_STYLES).map(style => (
+                        <option key={style} value={style}>
+                          {style.charAt(0).toUpperCase() + style.slice(1)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {selectedFilter === "beauty" && (
+                  <label>
+                    <span>Beauty Intensity: {beautyIntensity}%</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={beautyIntensity}
+                      onChange={(e) => setBeautyIntensity(parseInt(e.target.value))}
+                    />
+                  </label>
+                )}
                 <div className="face-status">
                   <span>
                     Face Detection: {faceDetected ? "✓ Detected" : "✗ Not Found"}
